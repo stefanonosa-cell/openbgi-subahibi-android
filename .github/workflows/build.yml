@@ -5,12 +5,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
-      - run: chmod +x gradlew && ./gradlew assembleDebug
+      - name: Build Android APK
+        run: |
+          BUILD_FILE=$(find . -name "build.gradle*" | head -n 1)
+          PROJECT_DIR=$(dirname "$BUILD_FILE")
+          echo "Found project in: $PROJECT_DIR"
+          cd "$PROJECT_DIR"
+          if [ -f "./gradlew" ]; then
+            chmod +x gradlew
+            ./gradlew assembleDebug
+          else
+            gradle assembleDebug
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: openbgi-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: "**/build/outputs/apk/debug/*.apk"
+
